@@ -1,0 +1,116 @@
+@import "tailwindcss";
+
+/* 
+ * =========================================================================
+ * 1. 글로벌 테마 변수 (보랏빛 감성 밤하늘 & 은하수 컨셉)
+ * =========================================================================
+ */
+:root {
+  /* 기본 배경: 깊은 은하수 느낌의 어두운 보라색 */
+  --background-hex: #070514;
+  --background: 7, 5, 20; 
+  --foreground: 243, 244, 246; /* 밝은 회색 계열 */
+  
+  /* 브랜드 대표 포인트 컬러 (퍼플 & 핑크 & 시안) */
+  --primary: 139, 92, 246;      /* 일렉트릭 퍼플 (#8B5CF6) */
+  --secondary: 236, 72, 153;    /* 네온 핑크 (#EC4899) */
+  --accent: 6, 182, 212;        /* 오로라 사이언 (#06B6D4) */
+}
+
+/* 
+ * =========================================================================
+ * 2. Tailwind v4 전용 테마 변수 맵핑 (@theme inline)
+ * =========================================================================
+ */
+@theme inline {
+  --color-background: rgb(var(--background));
+  --color-foreground: rgb(var(--foreground));
+  --color-primary: rgb(var(--primary));
+  --color-secondary: rgb(var(--secondary));
+  --color-accent: rgb(var(--accent));
+  
+  /* 사용자 지정 폰트 패밀리 지정 */
+  --font-sans: 'Outfit', 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+/* 
+ * =========================================================================
+ * 3. 기본 바디 레이아웃 및 폰트 세팅
+ * =========================================================================
+ */
+body {
+  background-color: var(--background-hex);
+  color: rgb(var(--foreground));
+  font-family: var(--font-sans);
+  background-image: 
+    radial-gradient(at 0% 0%, rgba(139, 92, 246, 0.15) 0px, transparent 50%),
+    radial-gradient(at 100% 100%, rgba(236, 72, 153, 0.12) 0px, transparent 50%),
+    radial-gradient(at 50% 50%, rgba(6, 182, 212, 0.08) 0px, transparent 50%);
+  background-attachment: fixed;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* 
+ * =========================================================================
+ * 4. 프리미엄 컴포넌트용 글로벌 클래스 정의 (글래스모피즘 및 글로우 효과)
+ * =========================================================================
+ */
+
+/* 뒤가 투명하게 비치는 은하수 유리 카드 */
+.glass-card {
+  background: rgba(15, 10, 36, 0.55);
+  backdrop-filter: blur(16px) saturate(120%);
+  -webkit-backdrop-filter: blur(16px) saturate(120%);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  border-radius: 1rem;
+}
+
+/* 마우스 호버 시 경계선이 살짝 밝아지는 애니메이션 효과 */
+.glass-card-interactive {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.glass-card-interactive:hover {
+  background: rgba(20, 14, 48, 0.7);
+  border-color: rgba(139, 92, 246, 0.3);
+  box-shadow: 0 12px 40px 0 rgba(139, 92, 246, 0.15);
+  transform: translateY(-2px);
+}
+
+/* 몽환적으로 빛나는 텍스트 효과 (은하수 타이틀 등에 사용) */
+.text-glow {
+  text-shadow: 0 0 15px rgba(139, 92, 246, 0.6), 0 0 30px rgba(236, 72, 153, 0.3);
+}
+
+/* 네온 테두리 인풋 필드 */
+.glass-input {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: white;
+  border-radius: 0.75rem;
+  transition: all 0.2s ease;
+}
+
+.glass-input:focus {
+  outline: none;
+  background: rgba(139, 92, 246, 0.05);
+  border-color: rgba(139, 92, 246, 0.5);
+  box-shadow: 0 0 12px rgba(139, 92, 246, 0.25);
+}
+
+/* 스크롤바 디자인 최적화 */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(7, 5, 20, 0.5);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(139, 92, 246, 0.3);
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(139, 92, 246, 0.5);
+}

@@ -1,0 +1,49 @@
+rules_version = '2';
+
+// 마음 일기장 (Mindful Diary) 데이터베이스 보안 통제 규칙
+// 이 코드를 Firebase Console의 Firestore Database -> Rules 탭에 복사하여 배포해 주세요.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // =========================================================================
+    // 1. 사용자 프로필(users) 테이블 보호 구역
+    // =========================================================================
+    match /users/{userId} {
+      // (1) 프로필 생성 및 수정: 오직 로그인된 '본인'의 프로필(UID)만 조작할 수 있습니다.
+      allow create, update: if request.auth != null && request.auth.uid == userId;
+      
+      // (2) 프로필 열람: 현재 로그인된 사용자라면 타인의 프로필(이름 등)을 읽을 수 있습니다. 
+      // 교사가 학생 리스트를 보거나, 서로의 이름을 매핑하기 위해 필요합니다.
+      allow read: if request.auth != null;
+    }
+    
+    // =========================================================================
+    // 2. 학생 일기(diaries) 테이블 보호 구역
+    // =========================================================================
+    match /diaries/{diaryId} {
+      // (1) 일기 쓰기 권한: 로그인이 되어 있어야 하고, '본인의 UID(studentUid)'로만 일기를 제출할 수 있습니다.
+      // 다른 사람인 척하고 일기를 작성하는 행위(스푸핑)를 차단합니다.
+      allow create: if request.auth != null && request.resource.data.studentUid == request.auth.uid;
+      
+      // (2) 일기 열람 권한 (가장 강력한 보안 적용)
+      // 조건 A: 그 일기의 주인이 학생 본인이거나,
+      // 조건 B: 일기를 열람하려는 자가 'users' 테이블에서 교사(role == 'teacher')로 공인된 사용자여야만 합니다.
+      allow read: if request.auth != null && (
+        resource.data.studentUid == request.auth.uid || 
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'teacher'
+      );
+      
+      // (3) 일기 수정 권한 (주로 교사의 보살핌 메모 업데이트용)
+      // 조건 A: 일기 주인 본인이거나
+      // 조건 B: 공인된 교사 권한을 가진 경우에만 허용됩니다.
+      allow update: if request.auth != null && (
+        resource.data.studentUid == request.auth.uid || 
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'teacher'
+      );
+      
+      // (4) 일기 임의 삭제 방지
+      // 일기가 무단으로 지워지지 않도록 삭제를 완전히 금지합니다.
+      allow delete: if false;
+    }
+  }
+}
